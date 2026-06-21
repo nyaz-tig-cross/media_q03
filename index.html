@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>情報メディアの発達｜表の穴埋め</title>
+<style>
+  :root{
+    --bg:#F4F6F8;
+    --panel:#FFFFFF;
+    --ink:#1E2A32;
+    --sub:#5B6B75;
+    --line:#DCE3E8;
+    --teal:#0E7C7B;
+    --teal-d:#0A5F5E;
+    --head:#0E7C7B;
+    --ok:#1F8A3B;     --ok-bg:#E6F5EB;  --ok-line:#9FD9AE;
+    --chip-bg:#FFFFFF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; padding:18px 14px 60px;
+  }
+  .wrap{max-width:980px;margin:0 auto;}
+
+  .eyebrow{font-size:.78rem;letter-spacing:.16em;color:var(--teal);font-weight:700;}
+  h1{font-size:1.42rem;margin:.15em 0 .25em;}
+  .lead{color:var(--sub);font-size:.92rem;margin:0;}
+
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 10px;}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-weight:700;}
+  .btn-ghost{background:#fff;color:var(--sub);border:1.5px solid var(--line);padding:10px 16px;font-size:.9rem;}
+  .progress{margin-left:auto;font-size:.95rem;color:var(--sub);font-weight:700;}
+  .progress b{color:var(--teal);font-size:1.15rem;}
+
+  .msg{margin:0 0 14px;border-radius:12px;font-weight:700;padding:0 16px;
+    max-height:0;overflow:hidden;opacity:0;transition:max-height .3s,opacity .25s,padding .3s;}
+  .msg.show{max-height:120px;opacity:1;padding:14px 16px;}
+  .msg.done{background:linear-gradient(120deg,#0E7C7B,#12A594);color:#fff;font-size:1.12rem;text-align:center;}
+
+  /* 選択肢パレット */
+  .palette{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:18px;}
+  .palette-label{font-size:.78rem;font-weight:700;color:var(--sub);letter-spacing:.06em;margin:0 2px 9px;}
+  .palette-row{display:flex;flex-wrap:wrap;gap:9px;}
+
+  /* 表 */
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);}
+  table{border-collapse:collapse;width:100%;min-width:560px;}
+  thead th{background:var(--head);color:#fff;font-size:.92rem;padding:11px 10px;text-align:center;font-weight:700;}
+  thead th:first-child{border-top-left-radius:12px;}
+  thead th:last-child{border-top-right-radius:12px;}
+  tbody td{border-top:1px solid var(--line);padding:8px;vertical-align:middle;}
+  .row-name{font-weight:800;font-size:1rem;white-space:nowrap;background:#F8FAFB;
+    width:120px;text-align:center;color:var(--ink);border-right:1px solid var(--line);position:relative;}
+  .cell{}
+  .drop{min-height:62px;border-radius:9px;background:#F3F5F7;border:2px dashed transparent;
+    padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-content:center;align-items:center;
+    transition:border-color .12s,background .12s;}
+  .drop:empty::before{content:"ここへ";color:#B6C2CB;font-size:.82rem;font-weight:700;margin:auto;}
+  .drop.zone-hover{border-color:var(--teal);background:#fff;}
+
+  /* 行が正解のとき */
+  tr.solved .row-name{background:var(--ok-bg);color:var(--ok);}
+  tr.solved .row-name::after{content:"✓";position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    color:var(--ok);font-weight:900;}
+  tr.solved .drop{background:var(--ok-bg);}
+
+  /* チップ */
+  .chip{user-select:none;touch-action:none;cursor:grab;
+    background:var(--chip-bg);border:1.5px solid var(--line);border-radius:9px;
+    padding:7px 12px;min-height:40px;display:flex;align-items:center;gap:6px;
+    font-size:.95rem;font-weight:700;box-shadow:0 1px 2px rgba(20,40,55,.06);}
+  .chip:active{cursor:grabbing;}
+  .palette .chip{padding-right:14px;}
+  .palette .chip::after{content:"＋";color:var(--teal);font-weight:900;font-size:.85rem;margin-left:2px;}
+  .placed{position:relative;padding-right:26px;}
+  .placed .del{position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:19px;height:19px;border-radius:50%;background:#E3E9ED;color:#5B6B75;
+    display:grid;place-items:center;font-size:.8rem;font-weight:900;cursor:pointer;line-height:1;}
+  .placed .del:active{background:#cfd8de;}
+  tr.solved .chip.placed{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok);}
+
+  .drag-clone{position:fixed;z-index:9999;pointer-events:none;
+    transform:translate(-50%,-60%) scale(1.06);box-shadow:0 8px 24px rgba(20,40,55,.28);border-color:var(--teal);}
+
+  .foot{margin-top:16px;font-size:.78rem;color:var(--sub);}
+  kbd{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:inherit;font-size:.8rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">情報Ⅰ ／ メディアの発達</div>
+  <h1>情報メディアの発達表をうめよう</h1>
+  <p class="lead">選択肢を表のセルへドラッグします。複数選べるセルもあります。行の表現・伝達が両方そろうと、その行が緑色になります。全部そろったら完成です。</p>
+
+  <div class="bar">
+    <button class="btn-ghost" id="reset">最初から</button>
+    <div class="progress">正解した行 <b id="solved">0</b> / 7</div>
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="palette">
+    <p class="palette-label">選択肢（何回でも使えます）</p>
+    <div class="palette-row" id="palette"></div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>情報メディア</th><th>表現メディア</th><th>伝達メディア</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <p class="foot">※ 正答は解答（教科書 p.20／解答 p.10）に準拠。判定基準は <kbd>ROWS</kbd>（ファイル内コメント）で変更できます。</p>
+</div>
+
+<script>
+/* ============================================================
+   設問3：情報メディアの発達表
+   各行 expr=表現メディア / trans=伝達メディア の正答セット。
+   セル内のカードが「過不足なく一致」したときに、そのセルは正解。
+   行の expr・trans 両方が正解になると行が緑色になります。
+   ※答えを変えたい場合は下の配列を書き換えてください。
+   ============================================================ */
+const ROWS = [
+  {name:'口頭',       expr:['音声'],                        trans:['空気']},
+  {name:'筆記',       expr:['文字'],                        trans:['紙']},
+  {name:'印刷物',     expr:['文字','静止画'],               trans:['紙']},
+  {name:'電信・電話', expr:['音声'],                        trans:['電線','電波']},
+  {name:'ラジオ',     expr:['音声'],                        trans:['電波']},
+  {name:'テレビ',     expr:['文字','音声','静止画','動画'],  trans:['電波']},
+  {name:'電子メール', expr:['文字'],                        trans:['電線','電波']},
+];
+const PALETTE = ['文字','音声','静止画','動画','紙','電線','電波','空気'];
+
+const tbody    = document.getElementById('tbody');
+const paletteEl= document.getElementById('palette');
+const solvedEl = document.getElementById('solved');
+const msg      = document.getElementById('msg');
+
+/* 表の生成 */
+function buildTable(){
+  tbody.innerHTML='';
+  ROWS.forEach((row, i)=>{
+    const tr = document.createElement('tr');
+    tr.dataset.row = i;
+    tr.innerHTML =
+      `<td class="row-name">${row.name}</td>`+
+      `<td class="cell"><div class="drop" data-row="${i}" data-col="expr"></div></td>`+
+      `<td class="cell"><div class="drop" data-row="${i}" data-col="trans"></div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+/* パレット生成 */
+function buildPalette(){
+  paletteEl.innerHTML='';
+  PALETTE.forEach(label=>{
+    const el = document.createElement('div');
+    el.className='chip';
+    el.textContent=label;
+    el.addEventListener('pointerdown', e=>startDrag(el, e, true));
+    paletteEl.appendChild(el);
+  });
+}
+
+/* 配置済みチップ（削除ボタン付き） */
+function placedChip(label){
+  const el = document.createElement('div');
+  el.className='chip placed';
+  el.innerHTML = `<span class="lbl">${label}</span><span class="del">×</span>`;
+  // 削除
+  el.querySelector('.del').addEventListener('pointerdown', e=>{
+    e.stopPropagation(); e.preventDefault();
+    el.remove(); evaluate();
+  });
+  // 配置済みカードも別セルへドラッグ移動できる
+  el.addEventListener('pointerdown', e=>startDrag(el, e, false));
+  return el;
+}
+
+/* ---------- ドラッグ（Pointer Events：マウス＆タッチ共通） ---------- */
+function startDrag(src, e, fromPalette){
+  e.preventDefault();
+  const label = fromPalette ? src.textContent : src.querySelector('.lbl').textContent;
+  const clone = document.createElement('div');
+  clone.className='chip drag-clone';
+  clone.textContent = label;
+  document.body.appendChild(clone);
+  move(clone, e.clientX, e.clientY);
+  if(!fromPalette) src.style.opacity='.35';
+  let hoverZone=null;
+
+  function onMove(ev){
+    move(clone, ev.clientX, ev.clientY);
+    const z = zoneUnder(clone, ev.clientX, ev.clientY);
+    if(z!==hoverZone){
+      if(hoverZone) hoverZone.classList.remove('zone-hover');
+      hoverZone=z;
+      if(hoverZone) hoverZone.classList.add('zone-hover');
+    }
+  }
+  function onUp(ev){
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onUp);
+    const z = zoneUnder(clone, ev.clientX, ev.clientY);
+    clone.remove();
+    if(hoverZone) hoverZone.classList.remove('zone-hover');
+
+    if(z){
+      // 同じセルに同じ語が二重に入らないようにする
+      const already = [...z.querySelectorAll('.chip .lbl')].some(s=>s.textContent===label && (fromPalette || s.parentElement!==src));
+      if(!already){
+        if(!fromPalette) src.remove();          // 移動：元を消す
+        z.appendChild(placedChip(label));        // 追加
+      }else if(!fromPalette){
+        src.style.opacity='';                    // 二重なら戻す
+      }
+    }else if(!fromPalette){
+      // セル外でドロップ → 取り除く
+      src.remove();
+    }
+    evaluate();
+  }
+  document.addEventListener('pointermove', onMove);
+  document.addEventListener('pointerup', onUp);
+  document.addEventListener('pointercancel', onUp);
+}
+function move(el,x,y){ el.style.left=x+'px'; el.style.top=y+'px'; }
+function zoneUnder(clone,x,y){
+  clone.style.display='none';
+  const t = document.elementFromPoint(x,y);
+  clone.style.display='';
+  return t ? t.closest('.drop') : null;
+}
+
+/* ---------- 判定（過不足なく一致でセル正解 → 行判定） ---------- */
+function cellLabels(row, col){
+  const z = tbody.querySelector(`.drop[data-row="${row}"][data-col="${col}"]`);
+  return [...z.querySelectorAll('.chip .lbl')].map(s=>s.textContent);
+}
+function sameSet(a, b){
+  if(a.length !== b.length) return false;
+  const sa=[...a].sort().join('|'), sb=[...b].sort().join('|');
+  return sa===sb;
+}
+function evaluate(){
+  let solved=0;
+  ROWS.forEach((row,i)=>{
+    const tr = tbody.querySelector(`tr[data-row="${i}"]`);
+    const ok = sameSet(cellLabels(i,'expr'), row.expr) && sameSet(cellLabels(i,'trans'), row.trans);
+    tr.classList.toggle('solved', ok);
+    if(ok) solved++;
+  });
+  solvedEl.textContent = solved;
+  if(solved === ROWS.length){
+    flash('🎉 完成！ すべての行を正しくうめられました。', 'done');
+  }else{
+    flash('', null);
+  }
+}
+function flash(text,type){
+  msg.className='msg';
+  if(!text) return;
+  msg.textContent=text;
+  msg.classList.add('show',type);
+}
+
+document.getElementById('reset').addEventListener('click', ()=>{ buildTable(); evaluate(); });
+buildTable(); buildPalette(); evaluate();
+</script>
+</body>
+</html>
